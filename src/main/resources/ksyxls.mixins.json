@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "me.andrew.ksyxls.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "LivingEntityRendererMixin",
+    "PlayerEntityRenderStateMixin",
+    "PlayerEntityRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

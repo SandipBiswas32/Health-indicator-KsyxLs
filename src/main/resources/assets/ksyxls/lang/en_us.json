@@ -1,0 +1,7 @@
+{
+  "key.category.ksyxls.main": "KsyxLs",
+  "key.ksyxls.renderingEnabled": "Toggle Rendering",
+  "key.ksyxls.heartStackingEnabled": "Toggle Heart Stacking",
+  "key.ksyxls.increaseHeartOffset": "Increase Heart Offset",
+  "key.ksyxls.decreaseHeartOffset": "Decrease Heart Offset"
+}

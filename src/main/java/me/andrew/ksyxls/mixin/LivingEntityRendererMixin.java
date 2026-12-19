@@ -1,22 +1,21 @@
 package me.andrew.ksyxls.mixin;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import me.andrew.ksyxls.Config;
 import me.andrew.ksyxls.HealthState;
 import me.andrew.ksyxls.HeartType;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.RenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.entity.LivingEntityRenderer;
-import net.minecraft.client.render.entity.state.LivingEntityRenderState;
-import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
-import net.minecraft.client.render.state.CameraRenderState;
-import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.SpriteAtlasTexture;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Atlases;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.data.AtlasIds;
+import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,39 +25,39 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LivingEntityRenderer.class)
 public class LivingEntityRendererMixin {
     @Inject(
-            method = "render(Lnet/minecraft/client/render/entity/state/LivingEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;)V",
+            method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
             at = @At("TAIL")
     )
-    private void ksyxls$render(LivingEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera, CallbackInfo ci) {
+    private void ksyxls$render(LivingEntityRenderState state, PoseStack matrices, SubmitNodeCollector queue, CameraRenderState camera, CallbackInfo ci) {
         if (!Config.getRenderingEnabled()) return;
-        if (!(state instanceof PlayerEntityRenderState playerState)) return;
+        if (!(state instanceof AvatarRenderState playerState)) return;
 
         HealthState health = (HealthState) playerState;
         if (!health.ksyxls$show()) return;
 
-        matrices.push();
+        matrices.pushPose();
 
-        matrices.translate(0.0, state.height + 0.5, 0.0);
-        if (state.displayName != null) {
+        matrices.translate(0.0, state.boundingBoxHeight + 0.5, 0.0);
+        if (state.nameTag != null) {
             matrices.translate(0.0, 9.0 * 1.15 * 0.025, 0.0);
-            if (playerState.playerName != null) {
+            if (playerState.scoreText != null) {
                 matrices.translate(0.0, 9.0 * 1.15 * 0.025, 0.0);
             }
         }
 
-        matrices.multiply(camera.orientation);
+        matrices.mulPose(camera.orientation);
         matrices.scale(-1.0F, 1.0F, 1.0F);
         matrices.scale(0.025F, 0.025F, 0.025F);
         matrices.translate(0.0F, Config.getHeartOffset(), 0.0F);
 
-        int healthRed = MathHelper.ceil(health.ksyxls$health());
-        int maxHealth = MathHelper.ceil(health.ksyxls$maxHealth());
-        int healthYellow = MathHelper.ceil(health.ksyxls$absorption());
+        int healthRed = Mth.ceil(health.ksyxls$health());
+        int maxHealth = Mth.ceil(health.ksyxls$maxHealth());
+        int healthYellow = Mth.ceil(health.ksyxls$absorption());
 
-        int heartsRed = MathHelper.ceil(healthRed / 2.0f);
+        int heartsRed = Mth.ceil(healthRed / 2.0f);
         boolean lastRedHalf = (healthRed & 1) == 1;
-        int heartsNormal = MathHelper.ceil(maxHealth / 2.0f);
-        int heartsYellow = MathHelper.ceil(healthYellow / 2.0f);
+        int heartsNormal = Mth.ceil(maxHealth / 2.0f);
+        int heartsYellow = Mth.ceil(healthYellow / 2.0f);
         boolean lastYellowHalf = (healthYellow & 1) == 1;
         int heartsTotal = heartsNormal + heartsYellow;
 
@@ -86,25 +85,25 @@ public class LivingEntityRendererMixin {
             }
         }
 
-        matrices.pop();
+        matrices.popPose();
     }
 
     @Unique
-    private static void ksyxls$drawHeart(MatrixStack matrices, OrderedRenderCommandQueue queue, float x, float y, float z, HeartType type) {
-        SpriteAtlasTexture atlas = MinecraftClient.getInstance().getAtlasManager().getAtlasTexture(Atlases.GUI);
-        Sprite sprite = atlas.getSprite(type.texture);
+    private static void ksyxls$drawHeart(PoseStack matrices, SubmitNodeCollector queue, float x, float y, float z, HeartType type) {
+        TextureAtlas atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.GUI);
+        TextureAtlasSprite sprite = atlas.getSprite(type.texture);
         float size = 9.0F;
 
-        queue.submitCustom(matrices, RenderLayers.text(sprite.getAtlasId()), (entry, buffer) -> {
-            ksyxls$vertex(entry, buffer, x, y - size, z, sprite.getMinU(), sprite.getMaxV());
-            ksyxls$vertex(entry, buffer, x - size, y - size, z, sprite.getMaxU(), sprite.getMaxV());
-            ksyxls$vertex(entry, buffer, x - size, y, z, sprite.getMaxU(), sprite.getMinV());
-            ksyxls$vertex(entry, buffer, x, y, z, sprite.getMinU(), sprite.getMinV());
+        queue.submitCustomGeometry(matrices, RenderTypes.text(sprite.atlasLocation()), (pose, buffer) -> {
+            ksyxls$vertex(pose, buffer, x, y - size, z, sprite.getU0(), sprite.getV1());
+            ksyxls$vertex(pose, buffer, x - size, y - size, z, sprite.getU1(), sprite.getV1());
+            ksyxls$vertex(pose, buffer, x - size, y, z, sprite.getU1(), sprite.getV0());
+            ksyxls$vertex(pose, buffer, x, y, z, sprite.getU0(), sprite.getV0());
         });
     }
 
     @Unique
-    private static void ksyxls$vertex(MatrixStack.Entry entry, VertexConsumer buffer, float x, float y, float z, float u, float v) {
-        buffer.vertex(entry, x, y, z).color(-1).texture(u, v).light(LightmapTextureManager.MAX_LIGHT_COORDINATE);
+    private static void ksyxls$vertex(PoseStack.Pose pose, VertexConsumer buffer, float x, float y, float z, float u, float v) {
+        buffer.addVertex(pose, x, y, z).setColor(-1).setUv(u, v).setLight(0xF000F0);
     }
 }

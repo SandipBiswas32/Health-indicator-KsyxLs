@@ -1,12 +1,12 @@
 package me.andrew.ksyxls.mixin;
 
 import me.andrew.ksyxls.HealthState;
-import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
-@Mixin(PlayerEntityRenderState.class)
-public class PlayerEntityRenderStateMixin implements HealthState {
+@Mixin(AvatarRenderState.class)
+public class AvatarRenderStateMixin implements HealthState {
     @Unique private boolean show;
     @Unique private float health;
     @Unique private float maxHealth;

@@ -2,7 +2,7 @@ package me.andrew.ksyxls.mixin;
 
 import me.andrew.ksyxls.HealthState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.AvatarRenderer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Avatar;

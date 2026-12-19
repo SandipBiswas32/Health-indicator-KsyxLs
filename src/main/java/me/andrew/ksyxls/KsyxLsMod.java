@@ -44,28 +44,28 @@ public class KsyxLsMod implements ClientModInitializer {
             while (RENDERING_ENABLED_KEY_BINDING.consumeClick()) {
                 Config.setRenderingEnabled(!Config.getRenderingEnabled());
                 if (client.player != null) {
-                    client.player.displayClientMessage(Component.literal((Config.getRenderingEnabled() ? "Enabled" : "Disabled") + " KsyxLs"), true);
+                    client.gui.setOverlayMessage(Component.literal((Config.getRenderingEnabled() ? "Enabled" : "Disabled") + " KsyxLs"), false);
                 }
             }
 
             while (HEART_STACKING_ENABLED_KEY_BINDING.consumeClick()) {
                 Config.setHeartStackingEnabled(!Config.getHeartStackingEnabled());
                 if (client.player != null) {
-                    client.player.displayClientMessage(Component.literal((Config.getHeartStackingEnabled() ? "Enabled" : "Disabled") + " Heart Stacking"), true);
+                    client.gui.setOverlayMessage(Component.literal((Config.getHeartStackingEnabled() ? "Enabled" : "Disabled") + " Heart Stacking"), false);
                 }
             }
 
             while (INCREASE_HEART_OFFSET_KEY_BINDING.consumeClick()) {
                 Config.setHeartOffset(Config.getHeartOffset() + 1);
                 if (client.player != null) {
-                    client.player.displayClientMessage(Component.literal("Set heart offset to " + Config.getHeartOffset()), true);
+                    client.gui.setOverlayMessage(Component.literal("Set heart offset to " + Config.getHeartOffset()), false);
                 }
             }
 
             while (DECREASE_HEART_OFFSET_KEY_BINDING.consumeClick()) {
                 Config.setHeartOffset(Config.getHeartOffset() - 1);
                 if (client.player != null) {
-                    client.player.displayClientMessage(Component.literal("Set heart offset to " + Config.getHeartOffset()), true);
+                    client.gui.setOverlayMessage(Component.literal("Set heart offset to " + Config.getHeartOffset()), false);
                 }
             }
         });

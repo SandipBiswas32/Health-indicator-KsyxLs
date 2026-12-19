@@ -44,28 +44,28 @@ public class KsyxLsMod implements ClientModInitializer {
             while (RENDERING_ENABLED_KEY_BINDING.consumeClick()) {
                 Config.setRenderingEnabled(!Config.getRenderingEnabled());
                 if (client.player != null) {
-                    client.gui.setOverlayMessage(Component.literal((Config.getRenderingEnabled() ? "Enabled" : "Disabled") + " KsyxLs"), false);
+                    client.player.sendOverlayMessage(Component.literal((Config.getRenderingEnabled() ? "Enabled" : "Disabled") + " KsyxLs"));
                 }
             }
 
             while (HEART_STACKING_ENABLED_KEY_BINDING.consumeClick()) {
                 Config.setHeartStackingEnabled(!Config.getHeartStackingEnabled());
                 if (client.player != null) {
-                    client.gui.setOverlayMessage(Component.literal((Config.getHeartStackingEnabled() ? "Enabled" : "Disabled") + " Heart Stacking"), false);
+                    client.player.sendOverlayMessage(Component.literal((Config.getHeartStackingEnabled() ? "Enabled" : "Disabled") + " Heart Stacking"));
                 }
             }
 
             while (INCREASE_HEART_OFFSET_KEY_BINDING.consumeClick()) {
                 Config.setHeartOffset(Config.getHeartOffset() + 1);
                 if (client.player != null) {
-                    client.gui.setOverlayMessage(Component.literal("Set heart offset to " + Config.getHeartOffset()), false);
+                    client.player.sendOverlayMessage(Component.literal("Set heart offset to " + Config.getHeartOffset()));
                 }
             }
 
             while (DECREASE_HEART_OFFSET_KEY_BINDING.consumeClick()) {
                 Config.setHeartOffset(Config.getHeartOffset() - 1);
                 if (client.player != null) {
-                    client.gui.setOverlayMessage(Component.literal("Set heart offset to " + Config.getHeartOffset()), false);
+                    client.player.sendOverlayMessage(Component.literal("Set heart offset to " + Config.getHeartOffset()));
                 }
             }
         });
